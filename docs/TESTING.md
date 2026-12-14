@@ -1,6 +1,8 @@
 # תוכנית בדיקות
 FakeClock ו-platform fakes; בדיקות pure Dart ללא GUI; SQLite זמני לבדיקות persistence. אין נתוני משתמש אמיתיים.
 
+בחתך v0.1 הראשון, `test/execution_engine_test.dart` מכסה את E01–E03 וחישוב מחדש של E06 ממצב בזיכרון. `test/planner_page_test.dart` בודק את החיבור לממשק, ספירה לאחור, חסימת התחלה אחרי פקיעה, והחלפה לעברית RTL ולעיצוב כהה. פקודות ותוצאות בפועל מופיעות ב־[PROGRESS](PROGRESS.md).
+
 | מזהים | תרחיש ותוצאה נדרשת |
 |---|---|
 | E01 | שתי פקודות התחלה בו זמנית: רק session אחד; paused/awaiting נחשבים פתוחים. |
