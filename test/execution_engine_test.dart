@@ -46,7 +46,10 @@ void main() {
       expect(engine.closeSession(), isFalse);
       engine.resolveActivity('a', ActivityResult.completed);
       expect(engine.resolveActivity('a', ActivityResult.notDone), isFalse);
-      expect(engine.closeSession(), isTrue);
+      expect(
+        engine.closeSession(unfinishedResult: ActivityResult.notDone),
+        isTrue,
+      );
       final previous = engine.closedSessions.single;
       activities.clear();
       expect(previous.originalPlan.activities, hasLength(3));

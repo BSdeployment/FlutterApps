@@ -335,7 +335,9 @@ class _PlannerPageState extends State<PlannerPage> {
         tileColor: Theme.of(context).colorScheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: Text(activity.name),
-        subtitle: Text(_strings.durationInMinutes(activity.duration.inMinutes)),
+        subtitle: Text(
+          _strings.durationInMinutes(activity.duration!.inMinutes),
+        ),
         trailing: session != null && run == null
             ? TextButton(
                 onPressed: session.hasPendingDecision
