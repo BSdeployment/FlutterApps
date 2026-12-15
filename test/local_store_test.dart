@@ -43,6 +43,12 @@ void main() {
       await workspace.execute((engine) => engine.startActivity('a')),
       isTrue,
     );
+    expect(
+      await workspace.execute(
+        (engine) => engine.pauseActivity('a', PauseMode.continuing),
+      ),
+      isTrue,
+    );
     workspace.dispose();
     await store.close();
 
@@ -55,6 +61,14 @@ void main() {
       DateTime.utc(2026, 12, 14, 10, 1),
     );
     expect(workspace.snapshot.active!.runs['a']!.result, isNull);
+    expect(
+      workspace.snapshot.active!.runs['a']!.pauses.single.mode,
+      PauseMode.continuing,
+    );
+    expect(
+      workspace.snapshot.active!.runs['a']!.pauses.single.end,
+      DateTime.utc(2026, 12, 14, 10, 1),
+    );
     expect(workspace.snapshot.preferences.appearance, Appearance.dark);
     expect(workspace.snapshot.preferences.language, 'he');
     final revision = workspace.snapshot.revision;
@@ -140,4 +154,36 @@ void main() {
       expect((await second.load()).active!.originalPlan.id, 'one');
     },
   );
+
+  test('refuses a newer database schema without replacing it', () async {
+    final folder = await Directory.systemTemp.createTemp(
+      'time-manager-schema-',
+    );
+    addTearDown(() => folder.delete(recursive: true));
+    final file = File(
+      '${folder.path}${Platform.pathSeparator}workspace.sqlite',
+    );
+    final original = LocalStore(file);
+    await original.load();
+    await original.customStatement('PRAGMA user_version = 2');
+    await original.close();
+
+    for (var attempt = 0; attempt < 2; attempt++) {
+      final reopened = LocalStore(file);
+      try {
+        await expectLater(
+          reopened.load(),
+          throwsA(
+            predicate<Object>(
+              (error) => error.toString().contains(
+                'Unsupported schema change from 2 to 1',
+              ),
+            ),
+          ),
+        );
+      } finally {
+        await reopened.close();
+      }
+    }
+  });
 }

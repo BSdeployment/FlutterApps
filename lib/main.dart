@@ -1,59 +1,158 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'execution/execution_engine.dart';
 import 'l10n/app_localizations.dart';
-import 'planner_page.dart';
+import 'ui/design.dart';
+import 'ui/workspace_shell.dart';
+import 'workspace/local_store.dart';
+import 'workspace/private_directory.dart';
+import 'workspace/workspace.dart';
 
-void main() => runApp(const MainApp());
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const MainApp(persistent: true));
+}
 
 class MainApp extends StatefulWidget {
-  const MainApp({super.key, this.clock});
+  const MainApp({super.key, this.clock, this.persistent = false});
 
   final ExecutionClock? clock;
+  final bool persistent;
 
   @override
   State<MainApp> createState() => _MainAppState();
 }
 
 class _MainAppState extends State<MainApp> {
-  ThemeMode _themeMode = ThemeMode.system;
-  Locale? _locale;
+  LocalStore? _store;
+  Workspace? _workspace;
+  late final ExecutionClock _clock;
+  late Future<Workspace> _opening;
 
-  ThemeData _theme(Brightness brightness) {
-    final colors = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF13675A),
-      brightness: brightness,
-    );
-    return ThemeData(
-      colorScheme: colors,
-      scaffoldBackgroundColor: colors.surface,
-      inputDecorationTheme: const InputDecorationTheme(
-        filled: true,
-        border: OutlineInputBorder(),
-      ),
-    );
+  @override
+  void initState() {
+    super.initState();
+    final anchor = DateTime.now().toUtc();
+    final elapsed = Stopwatch()..start();
+    _clock = widget.clock ?? () => anchor.add(elapsed.elapsed);
+    _opening = _open();
+  }
+
+  Future<Workspace> _open() async {
+    if (widget.persistent) _store ??= LocalStore(await openStorageFile());
+    final workspace = _workspace ??= Workspace(clock: _clock, store: _store);
+    await workspace.load();
+    return workspace;
   }
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      onGenerateTitle: (context) => AppLocalizations.of(context).appName,
-      debugShowCheckedModeBanner: false,
-      locale: _locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: _theme(Brightness.light),
-      darkTheme: _theme(Brightness.dark),
-      themeMode: _themeMode,
-      home: PlannerPage(
-        clock: widget.clock,
-        themeMode: _themeMode,
-        languageCode: _locale?.languageCode ?? '',
-        onThemeChanged: (mode) => setState(() => _themeMode = mode),
-        onLanguageChanged: (code) {
-          setState(() => _locale = code.isEmpty ? null : Locale(code));
-        },
+  void dispose() {
+    _workspace?.dispose();
+    unawaited(_store?.close());
+    super.dispose();
+  }
+
+  ThemeData _theme(Brightness brightness) {
+    final colors = ColorScheme.fromSeed(
+      seedColor: const Color(0xFF216B5B),
+      brightness: brightness,
+      dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+    );
+    final theme = ThemeData(colorScheme: colors);
+    return theme.copyWith(
+      scaffoldBackgroundColor: colors.surface,
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: colors.surfaceContainerLow,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)),
+      ),
+      cardTheme: CardThemeData(
+        color: colors.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: colors.outlineVariant),
+        ),
+      ),
+      textTheme: theme.textTheme.copyWith(
+        headlineMedium: theme.textTheme.headlineMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+        headlineSmall: theme.textTheme.headlineSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+        titleLarge: theme.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+        indicatorColor: colors.secondaryContainer,
       ),
     );
   }
+
+  Widget _app(WorkspacePreferences preferences, Widget page) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    onGenerateTitle: (context) => context.strings.appName,
+    locale: preferences.language.isEmpty ? null : Locale(preferences.language),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    theme: _theme(Brightness.light),
+    darkTheme: _theme(Brightness.dark),
+    themeMode: switch (preferences.appearance) {
+      Appearance.system => ThemeMode.system,
+      Appearance.light => ThemeMode.light,
+      Appearance.dark => ThemeMode.dark,
+    },
+    home: page,
+  );
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Workspace>(
+    future: _opening,
+    builder: (context, opening) {
+      final workspace = opening.data;
+      if (workspace != null && !opening.hasError) {
+        return ListenableBuilder(
+          listenable: workspace,
+          builder: (context, _) => _app(
+            workspace.snapshot.preferences,
+            WorkspaceShell(workspace: workspace),
+          ),
+        );
+      }
+      return _app(
+        const WorkspacePreferences(),
+        Builder(
+          builder: (context) {
+            final strings = context.strings;
+            return Scaffold(
+              body: SafeArea(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: opening.hasError
+                        ? EmptyWorkspace(
+                            icon: Icons.storage_rounded,
+                            title: strings.storageIssue,
+                            action: FilledButton(
+                              onPressed: () =>
+                                  setState(() => _opening = _open()),
+                              child: Text(strings.tryAgain),
+                            ),
+                          )
+                        : CircularProgressIndicator(
+                            semanticsLabel: strings.loading,
+                          ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+    },
+  );
 }
