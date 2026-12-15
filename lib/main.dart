@@ -21,7 +21,7 @@ class _MainAppState extends State<MainApp> {
 
   ThemeData _theme(Brightness brightness) {
     final colors = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF13675A),
+      seedColor: const Color(0xFF58ADFF),
       brightness: brightness,
     );
     return ThemeData(
