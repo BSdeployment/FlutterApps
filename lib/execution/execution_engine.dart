@@ -14,7 +14,8 @@ final class PlannedActivity {
     required this.name,
     this.duration,
     this.startMode = StartMode.manual,
-  }) {
+    bool notifyAtEnd = false,
+  }) : notifyAtEnd = duration != null && notifyAtEnd {
     if (duration case final value? when value <= Duration.zero) {
       throw ArgumentError.value(value, 'duration', 'Must be positive');
     }
@@ -24,6 +25,7 @@ final class PlannedActivity {
   final String name;
   final Duration? duration;
   final StartMode startMode;
+  final bool notifyAtEnd;
 }
 
 final class BlockPlan {
@@ -222,6 +224,20 @@ final class ExecutionSession {
     return _nonnegative(elapsed);
   }
 
+  ExecutionSession? _withoutActivity(String activityId) {
+    final remaining = livePlan.activities
+        .where((activity) => activity.id != activityId)
+        .toList();
+    if (remaining.length == livePlan.activities.length) return null;
+    return _update(
+      originalPlan: originalPlan.withActivities(
+        originalPlan.activities.where((activity) => activity.id != activityId),
+      ),
+      livePlan: livePlan.withActivities(remaining),
+      runs: Map.of(runs)..remove(activityId),
+    );
+  }
+
   DateTime? _budgetDeadline() {
     final limit = budget;
     if (limit == null || (isPaused && pauses.last.mode == PauseMode.frozen)) {
@@ -236,7 +252,24 @@ final class ExecutionSession {
     return deadline;
   }
 
+  DateTime? _dueBudgetAt(DateTime now) {
+    if (budgetExpiredAt != null ||
+        (!hasUnfinishedRun && nextActivity == null)) {
+      return null;
+    }
+    final deadline = _budgetDeadline();
+    return deadline != null && !now.isBefore(deadline) ? deadline : null;
+  }
+
+  bool hasDeadlineAt(DateTime now) =>
+      _dueBudgetAt(now) != null ||
+      runs.values.any((run) {
+        final deadline = run.deadline;
+        return deadline != null && !now.isBefore(deadline);
+      });
+
   ExecutionSession _update({
+    BlockPlan? originalPlan,
     BlockPlan? livePlan,
     Map<String, ActivityRun>? runs,
     DateTime? closedAt,
@@ -247,7 +280,7 @@ final class ExecutionSession {
     List<PauseInterval>? pauses,
   }) => ExecutionSession._(
     id: id,
-    originalPlan: originalPlan,
+    originalPlan: originalPlan ?? this.originalPlan,
     livePlan: livePlan ?? this.livePlan,
     startedAt: startedAt,
     runs: runs ?? this.runs,
@@ -263,7 +296,7 @@ final class ExecutionSession {
 
 /// A single command owner. Deadlines are reconciled before applying commands.
 final class ExecutionEngine {
-  ExecutionEngine({required this._clock});
+  ExecutionEngine({required this._clock}) : _nextSessionId = 1;
 
   ExecutionEngine.restore({
     required ExecutionClock clock,
@@ -278,7 +311,9 @@ final class ExecutionEngine {
     required this._clock,
     ExecutionSession? active,
     Iterable<ExecutionSession> closed = const [],
-  }) : _activeSession = active {
+    int firstSessionId = 1,
+  }) : _activeSession = active,
+       _nextSessionId = firstSessionId {
     _closedSessions.addAll(closed);
     for (final id in [
       if (active != null) active.id,
@@ -292,11 +327,43 @@ final class ExecutionEngine {
   final ExecutionClock _clock;
   final List<ExecutionSession> _closedSessions = [];
   ExecutionSession? _activeSession;
-  int _nextSessionId = 1;
+  int _nextSessionId;
 
   ExecutionSession? get activeSession => _activeSession;
   List<ExecutionSession> get closedSessions =>
       List.unmodifiable(_closedSessions);
+
+  bool deleteSession(int sessionId) {
+    if (_activeSession?.id == sessionId) {
+      _activeSession = null;
+      return true;
+    }
+    final index = _closedSessions.indexWhere(
+      (session) => session.id == sessionId,
+    );
+    if (index == -1) return false;
+    _closedSessions.removeAt(index);
+    return true;
+  }
+
+  bool deleteActivity(int sessionId, String activityId) {
+    _reconcileNow();
+    final active = _activeSession;
+    if (active != null && active.id == sessionId) {
+      final updated = active._withoutActivity(activityId);
+      if (updated == null) return false;
+      _activeSession = updated;
+      return true;
+    }
+    final index = _closedSessions.indexWhere(
+      (session) => session.id == sessionId,
+    );
+    if (index == -1) return false;
+    final updated = _closedSessions[index]._withoutActivity(activityId);
+    if (updated == null) return false;
+    _closedSessions[index] = updated;
+    return true;
+  }
 
   bool startSession(BlockPlan plan) {
     final now = _reconcileNow();
@@ -325,12 +392,7 @@ final class ExecutionEngine {
 
   bool advanceAutomatic() {
     final now = _reconcileNow();
-    if (_activeSession case final session?) {
-      if (session.automaticHeld) {
-        _activeSession = session._update(automaticHeld: false);
-      }
-    }
-    return _startNextAutomatic(now);
+    return _startNextAutomatic(now, releaseHold: true);
   }
 
   void _start(
@@ -351,13 +413,13 @@ final class ExecutionEngine {
     );
   }
 
-  bool _startNextAutomatic(DateTime now) {
+  bool _startNextAutomatic(DateTime now, {bool releaseHold = false}) {
     final session = _activeSession;
     final next = session?.nextActivity;
     if (session == null ||
         !session.canStartActivity ||
         session.hasUnfinishedRun ||
-        session.automaticHeld ||
+        (session.automaticHeld && !releaseHold) ||
         next == null ||
         next.startMode != StartMode.automatic) {
       return false;
@@ -586,17 +648,9 @@ final class ExecutionEngine {
       runs ??= Map.of(session.runs);
       runs[entry.key] = entry.value._expire(deadline);
     }
-    final deadline = session._budgetDeadline();
-    final expired =
-        session.budgetExpiredAt == null &&
-        (session.hasUnfinishedRun || session.nextActivity != null) &&
-        deadline != null &&
-        !now.isBefore(deadline);
-    if (runs != null || expired) {
-      _activeSession = session._update(
-        runs: runs,
-        budgetExpiredAt: expired ? deadline : null,
-      );
+    final expired = session._dueBudgetAt(now);
+    if (runs != null || expired != null) {
+      _activeSession = session._update(runs: runs, budgetExpiredAt: expired);
     }
     return now;
   }

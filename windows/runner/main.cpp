@@ -2,7 +2,11 @@
 #include <flutter/flutter_view_controller.h>
 #include <windows.h>
 
+#include <filesystem>
+#include <iostream>
+
 #include "flutter_window.h"
+#include "notification_identity.h"
 #include "utils.h"
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
@@ -15,9 +19,24 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   // Initialize COM, so that it is available for use in the library and/or
   // plugins.
-  ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+  const HRESULT com_status = ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 
-  flutter::DartProject project(L"data");
+  wchar_t executable_path[32768];
+  const DWORD path_length =
+      GetModuleFileNameW(nullptr, executable_path, ARRAYSIZE(executable_path));
+  std::filesystem::path data_path = L"data";
+  if (path_length > 0 && path_length < ARRAYSIZE(executable_path)) {
+    const std::filesystem::path executable(executable_path);
+    data_path = executable.parent_path() / L"data";
+    if (SUCCEEDED(com_status)) {
+      const HRESULT result = RegisterNotificationIdentity(executable);
+      if (FAILED(result)) {
+        std::cerr << "Windows notification registration failed: 0x" << std::hex
+                  << result << '\n';
+      }
+    }
+  }
+  flutter::DartProject project(data_path.wstring());
 
   std::vector<std::string> command_line_arguments =
       GetCommandLineArguments();
@@ -28,6 +47,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
   if (!window.Create(L"time_manager", origin, size)) {
+    if (SUCCEEDED(com_status)) ::CoUninitialize();
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);
@@ -38,6 +58,6 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     ::DispatchMessage(&msg);
   }
 
-  ::CoUninitialize();
+  if (SUCCEEDED(com_status)) ::CoUninitialize();
   return EXIT_SUCCESS;
 }

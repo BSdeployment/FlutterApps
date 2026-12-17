@@ -1,8 +1,11 @@
 #include "flutter_window.h"
 
+#include <flutter/standard_method_codec.h>
+
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "notification_identity.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -25,6 +28,33 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  notifications_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+      flutter_controller_->engine()->messenger(), "time_manager/windows_notifications",
+      &flutter::StandardMethodCodec::GetInstance());
+  notifications_->SetMethodCallHandler([this](const auto& call, auto result) {
+    if (call.method_name() == "showWindow") {
+      const HWND window = GetHandle();
+      if (IsIconic(window)) {
+        ShowWindow(window, SW_RESTORE);
+      } else if (!IsWindowVisible(window)) {
+        ShowWindow(window, SW_SHOW);
+      }
+      SetForegroundWindow(window);
+      result->Success();
+      return;
+    }
+    if (call.method_name() != "hasSender") {
+      result->NotImplemented();
+      return;
+    }
+    const HRESULT status = CheckNotificationSender();
+    if (SUCCEEDED(status) || status == HRESULT_FROM_WIN32(ERROR_NOT_FOUND)) {
+      result->Success(flutter::EncodableValue(SUCCEEDED(status)));
+    } else {
+      result->Error("windows_notification_sender", "Could not query the Windows notification sender",
+                    flutter::EncodableValue(static_cast<int32_t>(status)));
+    }
+  });
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -40,6 +70,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  notifications_.reset();
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }

@@ -13,6 +13,7 @@ abstract final class ExecutionCodec {
           'name': activity.name,
           'duration': activity.duration?.inMicroseconds,
           'startMode': activity.startMode.name,
+          if (activity.notifyAtEnd) 'notifyAtEnd': true,
         },
     ],
   };
@@ -28,6 +29,9 @@ abstract final class ExecutionCodec {
         name: item['name'] as String,
         duration: _duration(item['duration']),
         startMode: StartMode.values.byName(item['startMode'] as String),
+        notifyAtEnd:
+            item['notifyAtEnd'] as bool? ??
+            (item['endAlert'] == 'sound' || item['endAlert'] == 'vibration'),
       );
     }),
   );

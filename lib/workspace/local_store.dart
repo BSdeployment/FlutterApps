@@ -147,6 +147,11 @@ final class LocalStore extends GeneratedDatabase {
           throw StateError('Workspace changed in another instance');
         }
 
+        for (final id in before.plans.keys) {
+          if (!after.plans.containsKey(id)) {
+            await customStatement('DELETE FROM plans WHERE id = ?', [id]);
+          }
+        }
         for (final entry in after.plans.entries) {
           if (identical(before.plans[entry.key], entry.value)) continue;
           await customStatement(
@@ -154,14 +159,34 @@ final class LocalStore extends GeneratedDatabase {
             [entry.key, jsonEncode(ExecutionCodec.plan(entry.value))],
           );
         }
-        for (final session in after.history.skip(before.history.length)) {
-          await _writeSession(session);
+        final previousHistory = {
+          for (final session in before.history) session.id: session,
+        };
+        final remainingHistory = after.history
+            .map((session) => session.id)
+            .toSet();
+        for (final id in previousHistory.keys) {
+          if (!remainingHistory.contains(id)) await _deleteSession(id);
+        }
+        for (final session in after.history) {
+          if (!identical(previousHistory[session.id], session)) {
+            await _writeSession(session);
+          }
+        }
+        final previousActive = before.active;
+        if (previousActive != null &&
+            after.active == null &&
+            !remainingHistory.contains(previousActive.id)) {
+          await _deleteSession(previousActive.id);
         }
         final active = after.active;
         if (active != null && !identical(before.active, active)) {
           await _writeSession(active);
         }
       });
+
+  Future<void> _deleteSession(int id) =>
+      customStatement('DELETE FROM sessions WHERE id = ?', [id]);
 
   Future<void> _writeSession(ExecutionSession session) => customStatement(
     '''
