@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../execution/execution_engine.dart';
 import '../l10n/app_localizations.dart';
+import 'workspace_theme.dart';
 
 extension WorkspaceContext on BuildContext {
   AppLocalizations get strings => AppLocalizations.of(this);
@@ -39,23 +40,35 @@ class SurfaceCard extends StatelessWidget {
   const SurfaceCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(20),
+    this.padding = const EdgeInsets.all(WorkspaceStyle.padding),
+    this.gradient,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
+  final Gradient? gradient;
 
   @override
-  Widget build(BuildContext context) => Card.outlined(
+  Widget build(BuildContext context) => Card(
     margin: EdgeInsets.zero,
-    child: Padding(padding: padding, child: child),
+    clipBehavior: Clip.antiAlias,
+    child: DecoratedBox(
+      decoration: BoxDecoration(gradient: gradient),
+      child: Padding(padding: padding, child: child),
+    ),
   );
 }
 
 class SectionHeading extends StatelessWidget {
-  const SectionHeading({super.key, required this.title, this.subtitle});
+  const SectionHeading({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.icon,
+  });
   final String title;
   final String? subtitle;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +76,19 @@ class SectionHeading extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, child: Text(title, style: text.headlineSmall)),
+        Semantics(
+          header: true,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (icon case final symbol?) ...[
+                IconBadge(icon: symbol),
+                const SizedBox(width: WorkspaceStyle.small),
+              ],
+              Expanded(child: Text(title, style: text.headlineSmall)),
+            ],
+          ),
+        ),
         if (subtitle case final description?) ...[
           const SizedBox(height: 5),
           Text(
@@ -74,6 +99,189 @@ class SectionHeading extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+class IconBadge extends StatelessWidget {
+  const IconBadge({super.key, required this.icon});
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: context.colors.primaryContainer,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(7),
+      child: Icon(icon, size: 20, color: context.colors.onPrimaryContainer),
+    ),
+  );
+}
+
+enum WorkspaceArtwork {
+  planner,
+  execution,
+  decision;
+
+  Widget image(double width) => Image.asset(
+    'assets/illustrations/$name.webp',
+    width: width,
+    height: width,
+    fit: BoxFit.contain,
+    excludeFromSemantics: true,
+  );
+}
+
+class WorkspaceBackdrop extends StatelessWidget {
+  const WorkspaceBackdrop({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            colors.surfaceContainerHigh,
+            colors.surface,
+            colors.surfaceContainer,
+          ],
+          stops: const [0, .50, 1],
+        ),
+      ),
+      child: CustomPaint(painter: _BackdropPainter(colors), child: child),
+    );
+  }
+}
+
+class _BackdropPainter extends CustomPainter {
+  const _BackdropPainter(this.colors);
+  final ColorScheme colors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    final dark = colors.brightness == Brightness.dark;
+    final blueWave = Path()
+      ..moveTo(0, h - 46)
+      ..cubicTo(w * .23, h - 140, w * .44, h + 26, w, h - 82)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    final jadeWave = Path()
+      ..moveTo(0, h - 16)
+      ..cubicTo(w * .35, h - 105, w * .69, h + 23, w, h - 44)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(
+      blueWave,
+      Paint()..color = WorkspaceStyle.sky.withValues(alpha: dark ? .10 : .18),
+    );
+    canvas.drawPath(
+      jadeWave,
+      Paint()
+        ..color = WorkspaceStyle.success(colors)
+            .withValues(alpha: dark ? .09 : .12),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_BackdropPainter oldDelegate) =>
+      oldDelegate.colors != colors;
+}
+
+class PrimaryWorkspaceAction extends StatelessWidget {
+  const PrimaryWorkspaceAction({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: WorkspaceStyle.action,
+      borderRadius: BorderRadius.circular(WorkspaceStyle.radius),
+      boxShadow: [
+        BoxShadow(
+          color: WorkspaceStyle.deepBlue.withValues(alpha: .23),
+          blurRadius: 12,
+          offset: const Offset(0, 5),
+        ),
+      ],
+    ),
+    child: FilledButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon),
+      label: Text(label),
+      style: FilledButton.styleFrom(
+        backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        overlayColor: Colors.white,
+        shadowColor: Colors.transparent,
+      ),
+    ),
+  );
+}
+
+class WorkspaceStatus extends StatelessWidget {
+  const WorkspaceStatus({
+    super.key,
+    required this.label,
+    this.icon,
+    this.color,
+  });
+  final String label;
+  final IconData? icon;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = color ?? context.colors.onSecondaryContainer;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: color == null
+            ? context.colors.secondaryContainer
+            : Color.alphaBlend(
+                ink.withValues(alpha: .14),
+                context.colors.surfaceContainerLowest,
+              ),
+        shape: const StadiumBorder(),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon case final symbol?) ...[
+              Icon(symbol, size: 16, color: ink),
+              const SizedBox(width: 6),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.labelLarge
+                    ?.copyWith(color: ink),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -133,22 +341,29 @@ class EmptyWorkspace extends StatelessWidget {
     required this.title,
     this.description,
     this.action,
+    this.artwork,
   });
 
   final IconData icon;
   final String title;
   final String? description;
   final Widget? action;
+  final WorkspaceArtwork? artwork;
 
   @override
   Widget build(BuildContext context) => SurfaceCard(
-    padding: const EdgeInsets.all(28),
+    padding: const EdgeInsets.all(WorkspaceStyle.padding),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 28, color: context.colors.primary),
-        const SizedBox(height: 14),
-        Text(title, style: Theme.of(context).textTheme.titleLarge),
+        Row(
+          children: [
+            Expanded(
+              child: SectionHeading(title: title, icon: icon),
+            ),
+            if (artwork case final asset?) asset.image(56),
+          ],
+        ),
         if (description case final value?) ...[
           const SizedBox(height: 6),
           Text(value),

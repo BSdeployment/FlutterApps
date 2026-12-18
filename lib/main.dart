@@ -7,6 +7,7 @@ import 'l10n/app_localizations.dart';
 import 'notifications/platform_activity_notifications.dart';
 import 'ui/design.dart';
 import 'ui/workspace_shell.dart';
+import 'ui/workspace_theme.dart';
 import 'workspace/local_store.dart';
 import 'workspace/private_directory.dart';
 import 'workspace/workspace.dart';
@@ -69,44 +70,8 @@ class _MainAppState extends State<MainApp> {
     super.dispose();
   }
 
-  ThemeData _theme(Brightness brightness) {
-    final colors = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF58ADFF),
-      brightness: brightness,
-      dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
-    );
-    final theme = ThemeData(colorScheme: colors);
-    return theme.copyWith(
-      scaffoldBackgroundColor: colors.surface,
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: colors.surfaceContainerLow,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)),
-      ),
-      cardTheme: CardThemeData(
-        color: colors.surfaceContainerLowest,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: colors.outlineVariant),
-        ),
-      ),
-      textTheme: theme.textTheme.copyWith(
-        headlineMedium: theme.textTheme.headlineMedium?.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-        headlineSmall: theme.textTheme.headlineSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-        titleLarge: theme.textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      navigationBarTheme: NavigationBarThemeData(
-        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
-        indicatorColor: colors.secondaryContainer,
-      ),
-    );
-  }
+  static final _lightTheme = workspaceTheme(Brightness.light);
+  static final _darkTheme = workspaceTheme(Brightness.dark);
 
   Widget _app(WorkspacePreferences preferences, Widget page) => MaterialApp(
     debugShowCheckedModeBanner: false,
@@ -114,8 +79,8 @@ class _MainAppState extends State<MainApp> {
     locale: preferences.language.isEmpty ? null : Locale(preferences.language),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    theme: _theme(Brightness.light),
-    darkTheme: _theme(Brightness.dark),
+    theme: _lightTheme,
+    darkTheme: _darkTheme,
     themeMode: switch (preferences.appearance) {
       Appearance.system => ThemeMode.system,
       Appearance.light => ThemeMode.light,

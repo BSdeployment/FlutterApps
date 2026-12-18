@@ -4,6 +4,7 @@ import '../execution/execution_engine.dart';
 import '../workspace/workspace.dart';
 import 'design.dart';
 import 'editors.dart';
+import 'workspace_theme.dart';
 
 class ExecutionPage extends StatefulWidget {
   const ExecutionPage({
@@ -159,6 +160,7 @@ class _ExecutionPageState extends State<ExecutionPage> {
         icon: Icons.play_circle_outline,
         title: strings.noExecution,
         description: strings.noExecutionHint,
+        artwork: WorkspaceArtwork.execution,
         action: FilledButton(
           onPressed: widget.onHome,
           child: Text(strings.viewHome),
@@ -269,6 +271,7 @@ class _ExecutionPageState extends State<ExecutionPage> {
     final difference = budget == null ? elapsed : budget - elapsed;
     final time = difference.isNegative ? Duration.zero : difference;
     return SurfaceCard(
+      gradient: WorkspaceStyle.header(context.colors),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -278,8 +281,10 @@ class _ExecutionPageState extends State<ExecutionPage> {
                 child: SectionHeading(
                   title: session.livePlan.name,
                   subtitle: session.isPaused ? strings.paused : null,
+                  icon: Icons.play_circle_outline_rounded,
                 ),
               ),
+              WorkspaceArtwork.execution.image(58),
               DeleteItemButton(
                 name: session.livePlan.name,
                 warning: strings.deleteActiveBlockWarning,
@@ -293,8 +298,12 @@ class _ExecutionPageState extends State<ExecutionPage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _Status(label: strings.blockProgress(resolved, total)),
-              _Status(
+              WorkspaceStatus(
+                icon: Icons.layers_outlined,
+                label: strings.blockProgress(resolved, total),
+              ),
+              WorkspaceStatus(
+                icon: Icons.timer_outlined,
                 label:
                     '${budget == null ? strings.blockElapsed : strings.blockRemaining}  ${timerText(context, time, roundUp: budget != null)}',
               ),
@@ -302,11 +311,38 @@ class _ExecutionPageState extends State<ExecutionPage> {
           ),
           if (total > 0) ...[
             const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(5),
-              child: LinearProgressIndicator(
-                value: resolved / total,
-                semanticsLabel: strings.blockProgress(resolved, total),
+            Semantics(
+              label: strings.blockProgress(resolved, total),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: ColoredBox(
+                  color: context.colors.surfaceContainerHighest,
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 9,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: LayoutBuilder(
+                        builder: (context, size) => AnimatedContainer(
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : WorkspaceStyle.motion,
+                          width: size.maxWidth * resolved / total,
+                          height: 9,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            gradient: LinearGradient(
+                              colors: [
+                                WorkspaceStyle.success(context.colors),
+                                context.colors.primary,
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ],
@@ -365,8 +401,10 @@ class _ExecutionPageState extends State<ExecutionPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
-            child: _Status(
+            child: WorkspaceStatus(
               label: run.isPaused ? strings.paused : strings.runningStatus,
+              icon: run.isPaused ? Icons.pause_rounded : Icons.timer_outlined,
+              color: run.isPaused ? null : WorkspaceStyle.success(colors),
             ),
           ),
           const SizedBox(height: 10),
@@ -393,6 +431,15 @@ class _ExecutionPageState extends State<ExecutionPage> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
+                      Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: WorkspaceStyle.header(colors),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
                       ExcludeSemantics(
                         child: CircularProgressIndicator(
                           value: progress,
@@ -420,15 +467,18 @@ class _ExecutionPageState extends State<ExecutionPage> {
                                         FontFeature.tabularFigures(),
                                       ],
                                       color: colors.primary,
+                                      fontWeight: FontWeight.w700,
                                     ),
                               ),
                             ),
                             const SizedBox(height: 5),
-                            Text(
-                              budget == null
-                                  ? strings.elapsed
-                                  : strings.timeRemaining,
-                              textAlign: TextAlign.center,
+                            Flexible(
+                              child: Text(
+                                budget == null
+                                    ? strings.elapsed
+                                    : strings.timeRemaining,
+                                textAlign: TextAlign.center,
+                              ),
                             ),
                           ],
                         ),
@@ -512,13 +562,19 @@ class _ExecutionPageState extends State<ExecutionPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(
-            header: true,
-            liveRegion: true,
-            child: Text(
-              strings.decisions,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  liveRegion: true,
+                  child: SectionHeading(
+                    title: strings.decisions,
+                    icon: Icons.notifications_outlined,
+                  ),
+                ),
+              ),
+              WorkspaceArtwork.decision.image(56),
+            ],
           ),
           const SizedBox(height: 8),
           if (session.budgetExpiredAt != null) ...[
@@ -534,7 +590,10 @@ class _ExecutionPageState extends State<ExecutionPage> {
             ),
           ],
           for (final activity in pending) ...[
-            const Divider(),
+            Divider(
+              color: WorkspaceStyle.waiting(context.colors)
+                  .withValues(alpha: .30),
+            ),
             Row(
               children: [
                 Expanded(
@@ -557,13 +616,14 @@ class _ExecutionPageState extends State<ExecutionPage> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                FilledButton(
+                PrimaryWorkspaceAction(
                   onPressed: () => _finish(
                     activity,
                     ActivityResult.completed,
                     expired: true,
                   ),
-                  child: Text(strings.outcome),
+                  icon: Icons.check_circle_outline_rounded,
+                  label: strings.outcome,
                 ),
                 OutlinedButton(
                   onPressed: () => _extend(activity.id),
@@ -590,7 +650,10 @@ class _ExecutionPageState extends State<ExecutionPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionHeading(title: strings.activityQueue),
+          SectionHeading(
+            title: strings.activityQueue,
+            icon: Icons.format_list_bulleted_rounded,
+          ),
           const SizedBox(height: 8),
           if (next != null)
             Text(
@@ -625,50 +688,45 @@ class _ExecutionPageState extends State<ExecutionPage> {
       ActivityRun(isPaused: true) => strings.paused,
       _ => strings.runningStatus,
     };
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(activity.name),
-      subtitle: Text(label),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (run == null)
-            TextButton(
-              onPressed: session.canStartActivity
-                  ? () => _run((engine) => engine.startActivity(activity.id))
-                  : null,
-              child: Text(strings.startActivity),
-            )
-          else if (run.isUnfinished)
-            IconButton(
-              onPressed: () => setState(() => _selected = activity.id),
-              tooltip: strings.focusActivity,
-              icon: const Icon(Icons.center_focus_weak),
-            ),
-          _deleteActivity(session, activity),
-        ],
+    final statusColor = switch (run) {
+      ActivityRun(isPending: true) => WorkspaceStyle.waiting(context.colors),
+      ActivityRun(isRunning: true) => WorkspaceStyle.success(context.colors),
+      _ => null,
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Material(
+        color: context.colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(WorkspaceStyle.controlRadius),
+        child: ListTile(
+          contentPadding: const EdgeInsetsDirectional.fromSTEB(10, 4, 2, 4),
+          title: Text(activity.name),
+          subtitle: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: WorkspaceStatus(label: label, color: statusColor),
+          ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (run == null)
+                TextButton(
+                  onPressed: session.canStartActivity
+                      ? () =>
+                            _run((engine) => engine.startActivity(activity.id))
+                      : null,
+                  child: Text(strings.startActivity),
+                )
+              else if (run.isUnfinished)
+                IconButton(
+                  onPressed: () => setState(() => _selected = activity.id),
+                  tooltip: strings.focusActivity,
+                  icon: const Icon(Icons.center_focus_weak),
+                ),
+              _deleteActivity(session, activity),
+            ],
+          ),
+        ),
       ),
     );
   }
-}
-
-class _Status extends StatelessWidget {
-  const _Status({required this.label});
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: ShapeDecoration(
-      color: context.colors.secondaryContainer,
-      shape: const StadiumBorder(),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelLarge
-            ?.copyWith(color: context.colors.onSecondaryContainer),
-      ),
-    ),
-  );
 }

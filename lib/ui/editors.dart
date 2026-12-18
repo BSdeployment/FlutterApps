@@ -158,8 +158,11 @@ class _BlockEditorState extends State<_BlockEditor> {
     final strings = context.strings;
     final future = widget.upcoming != null;
     return AlertDialog(
-      title: Text(
-        future
+      title: SectionHeading(
+        icon: future
+            ? Icons.format_list_bulleted_rounded
+            : Icons.calendar_month_outlined,
+        title: future
             ? strings.editQueue
             : widget.plan == null
             ? strings.newBlock
@@ -190,17 +193,17 @@ class _BlockEditorState extends State<_BlockEditor> {
                 ),
                 const SizedBox(height: 20),
               ],
-              Text(
-                strings.activitySection,
-                style: Theme.of(context).textTheme.titleMedium,
+              SectionHeading(
+                title: strings.activitySection,
+                icon: Icons.checklist_rounded,
               ),
               const SizedBox(height: 8),
               if (_activities.isEmpty) Text(strings.activityCount(0)),
               for (final (index, activity) in _activities.indexed)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    activity.duration == null
+                  leading: IconBadge(
+                    icon: activity.duration == null
                         ? Icons.timelapse_outlined
                         : Icons.timer_outlined,
                   ),
@@ -324,8 +327,9 @@ class _ActivityEditorState extends State<_ActivityEditor> {
         (defaultTargetPlatform == TargetPlatform.android ||
             defaultTargetPlatform == TargetPlatform.windows);
     return AlertDialog(
-      title: Text(
-        widget.quick
+      title: SectionHeading(
+        icon: widget.quick ? Icons.timer_outlined : Icons.checklist_rounded,
+        title: widget.quick
             ? strings.timerSetup
             : widget.activity == null
             ? strings.addActivity
