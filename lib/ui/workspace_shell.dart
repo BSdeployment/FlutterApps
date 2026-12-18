@@ -8,6 +8,7 @@ import '../execution/execution_engine.dart';
 import '../l10n/app_localizations.dart';
 import '../workspace/local_store.dart';
 import '../workspace/workspace.dart';
+import 'about_page.dart';
 import 'design.dart';
 import 'editors.dart';
 import 'execution_page.dart';
@@ -830,6 +831,24 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                     );
                   }
                 },
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: WorkspaceStyle.gap),
+        SurfaceCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SectionHeading(title: strings.aboutSection),
+              const SizedBox(height: WorkspaceStyle.small),
+              ListTile(
+                leading: const Icon(Icons.info_outline_rounded),
+                title: Text(strings.aboutTitle),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(builder: (_) => const AboutPage()),
+                ),
               ),
             ],
           ),

@@ -15,7 +15,9 @@ dependencies:
     sdk: flutter
   intl: ^0.20.3
   material_ui: ^1.1.0
+  package_info_plus: ^9.0.0
   timezone: ^0.11.2
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
@@ -26,4 +28,6 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
+    - assets/about-app-icon.webp
+    - assets/github-mark.png
     - assets/illustrations/

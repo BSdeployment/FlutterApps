@@ -2,9 +2,11 @@
 cmake_minimum_required(VERSION 3.14)
 project(time_manager LANGUAGES CXX)
 
-# The name of the executable created for the application. Change this to change
-# the on-disk name of your application.
-set(BINARY_NAME "time_manager")
+# Flutter reads the first BINARY_NAME assignment to locate the executable.
+set(BINARY_NAME "Time Manager")
+set(APP_EXECUTABLE_NAME "${BINARY_NAME}")
+# CMake target names cannot contain spaces. Generated plugin rules use this ID.
+set(BINARY_NAME time_manager)
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.

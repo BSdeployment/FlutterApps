@@ -1,5 +1,7 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:time_manager/execution/execution_engine.dart';
 import 'package:time_manager/l10n/app_localizations.dart';
 import 'package:time_manager/main.dart';
@@ -21,6 +23,82 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
   }
+
+  testWidgets(
+    'settings opens localized About and launches the project externally',
+    (tester) async {
+      viewport(tester, const Size(390, 650));
+      PackageInfo.setMockInitialValues(
+        appName: 'Time Manager',
+        packageName: 'test.time_manager',
+        version: '2.3.4',
+        buildNumber: '5',
+        buildSignature: '',
+      );
+      const channel = MethodChannel('plugins.flutter.io/url_launcher');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final launches = <MethodCall>[];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        launches.add(call);
+        return true;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+      final workspace = Workspace();
+      addTearDown(workspace.dispose);
+      await workspace.load();
+      await workspace.savePreferences(
+        const WorkspacePreferences(openTo: WorkspaceDestination.settings),
+      );
+
+      for (final (language, title, version, direction) in [
+        ('en', 'About the app', 'Version 2.3.4', TextDirection.ltr),
+        ('he', 'אודות האפליקציה', 'גרסה 2.3.4', TextDirection.rtl),
+      ]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: Locale(language),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: WorkspaceShell(workspace: workspace),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(NavigationDestination), findsNWidgets(4));
+        await tap(tester, title);
+        expect(find.text('Time Manager'), findsOneWidget);
+        expect(find.text(version), findsOneWidget);
+        expect(
+          Directionality.of(tester.element(find.text(version))),
+          direction,
+        );
+        expect(find.byType(NavigationBar), findsNothing);
+        expect(launches, isEmpty);
+        await tap(
+          tester,
+          language == 'he'
+              ? 'צפייה בפרויקט ב־GitHub'
+              : 'View project on GitHub',
+        );
+        final launch = launches.removeLast();
+        expect(launch.method, 'launch');
+        expect(
+          launch.arguments['url'],
+          'https://github.com/BSdeployment/FlutterApps/tree/main/timemanager',
+        );
+        expect(launch.arguments['useWebView'], isFalse);
+        if (language == 'he') {
+          messenger.setMockMethodCallHandler(channel, null);
+          await tap(tester, 'צפייה בפרויקט ב־GitHub');
+          expect(find.text('לא ניתן לפתוח את GitHub בדפדפן.'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        }
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(find.widgetWithText(ListTile, title), findsOneWidget);
+      }
+    },
+  );
 
   testWidgets('opening a notification reveals the activity queue', (
     tester,
@@ -265,6 +343,10 @@ void main() {
       );
       expect(Directionality.of(text), TextDirection.rtl);
       expect(Theme.of(text).brightness, Brightness.dark);
+      expect(
+        tester.widget<Title>(find.byType(Title).first).title,
+        'Time Manager',
+      );
       expect(tester.takeException(), isNull);
     },
   );
