@@ -73,7 +73,7 @@
   "editQueue": "עריכת הפעילויות הבאות",
   "noRunning": "התחילו פעילות מהתור.",
   "noRunningDone": "כל תוצאות הפעילויות נרשמו.",
-  "blockProgress": "הוכרעו {done} מתוך {total}",
+  "blockProgress": "הושלמו {done} מתוך {total}",
   "@blockProgress": {"placeholders":{"done":{"type":"int"},"total":{"type":"int"}}},
   "blockElapsed": "זמן מסגרת שחלף",
   "blockRemaining": "זמן שנותר במסגרת",
