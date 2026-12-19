@@ -38,7 +38,6 @@
   "runNav": "Execution",
   "historyNav": "History",
   "settingsNav": "Settings",
-<<<<<<< HEAD
   "aboutSection": "App information",
   "aboutTitle": "About the app",
   "aboutAppName": "Time Manager",
@@ -50,8 +49,6 @@
   "aboutDescription": "An app for managing time, planning activities, and tracking their progress.",
   "aboutProject": "View project on GitHub",
   "aboutProjectUnavailable": "Could not open GitHub in the browser.",
-=======
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
   "homeTitle": "Plan your time",
   "homeSubtitle": "Organize activities in time blocks and work through them at your pace.",
   "newBlock": "New time block",
@@ -69,7 +66,6 @@
   "cancel": "Cancel",
   "edit": "Edit",
   "remove": "Remove",
-<<<<<<< HEAD
   "activityAlert": "Notify when the timer ends",
   "activityAlertTitle": "Task ended",
   "activityAlertOpen": "View activities",
@@ -83,8 +79,6 @@
   "deleteActiveBlockWarning": "All timers for this execution will stop. This execution and its results will be deleted without saving to history.",
   "deleteHistoryBlockWarning": "This execution and all of its activity results will be permanently deleted.",
   "deleteActivityWarning": "This activity, its timer data and any recorded result will be deleted. The activity will also be removed from Run again for this execution.",
-=======
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
   "moveUp": "Move up",
   "moveDown": "Move down",
   "activityOptions": "Activity options",

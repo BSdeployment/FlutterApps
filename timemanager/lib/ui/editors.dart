@@ -1,16 +1,10 @@
-<<<<<<< HEAD
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
-=======
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 
 import '../execution/execution_engine.dart';
-<<<<<<< HEAD
 import '../notifications/activity_notifications.dart';
-=======
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
 import 'design.dart';
 
 var _serial = 0;
@@ -49,7 +43,6 @@ Widget _minutesInput(
   validator: (value) => _minutesError(context, value, optional: optional),
 );
 
-<<<<<<< HEAD
 Future<BlockPlan?> editBlock(
   BuildContext context, {
   BlockPlan? plan,
@@ -67,27 +60,12 @@ Future<List<PlannedActivity>?> editUpcoming(
   context: context,
   builder: (_) =>
       _BlockEditor(upcoming: activities, notifications: notifications),
-=======
-Future<BlockPlan?> editBlock(BuildContext context, {BlockPlan? plan}) =>
-    showDialog<BlockPlan>(
-      context: context,
-      builder: (_) => _BlockEditor(plan: plan),
-    );
-
-Future<List<PlannedActivity>?> editUpcoming(
-  BuildContext context,
-  List<PlannedActivity> activities,
-) => showDialog<List<PlannedActivity>>(
-  context: context,
-  builder: (_) => _BlockEditor(upcoming: activities),
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
 );
 
 Future<PlannedActivity?> editActivity(
   BuildContext context, {
   PlannedActivity? activity,
   bool quick = false,
-<<<<<<< HEAD
   ActivityNotificationPort? notifications,
 }) => showDialog<PlannedActivity>(
   context: context,
@@ -96,28 +74,16 @@ Future<PlannedActivity?> editActivity(
     quick: quick,
     notifications: notifications,
   ),
-=======
-}) => showDialog<PlannedActivity>(
-  context: context,
-  builder: (_) => _ActivityEditor(activity: activity, quick: quick),
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
 );
 
 enum _RowAction { edit, earlier, later, remove }
 
 class _BlockEditor extends StatefulWidget {
-<<<<<<< HEAD
   const _BlockEditor({this.plan, this.upcoming, this.notifications});
 
   final BlockPlan? plan;
   final List<PlannedActivity>? upcoming;
   final ActivityNotificationPort? notifications;
-=======
-  const _BlockEditor({this.plan, this.upcoming});
-
-  final BlockPlan? plan;
-  final List<PlannedActivity>? upcoming;
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
 
   @override
   State<_BlockEditor> createState() => _BlockEditorState();
@@ -139,14 +105,10 @@ class _BlockEditorState extends State<_BlockEditor> {
   }
 
   Future<void> _add() async {
-<<<<<<< HEAD
     final activity = await editActivity(
       context,
       notifications: widget.notifications,
     );
-=======
-    final activity = await editActivity(context);
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
     if (mounted && activity != null) setState(() => _activities.add(activity));
   }
 
@@ -156,10 +118,7 @@ class _BlockEditorState extends State<_BlockEditor> {
         final edited = await editActivity(
           context,
           activity: _activities[index],
-<<<<<<< HEAD
           notifications: widget.notifications,
-=======
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
         );
         if (mounted && edited != null) {
           setState(() => _activities[index] = edited);
@@ -199,16 +158,11 @@ class _BlockEditorState extends State<_BlockEditor> {
     final strings = context.strings;
     final future = widget.upcoming != null;
     return AlertDialog(
-<<<<<<< HEAD
       title: SectionHeading(
         icon: future
             ? Icons.format_list_bulleted_rounded
             : Icons.calendar_month_outlined,
         title: future
-=======
-      title: Text(
-        future
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
             ? strings.editQueue
             : widget.plan == null
             ? strings.newBlock
@@ -239,28 +193,17 @@ class _BlockEditorState extends State<_BlockEditor> {
                 ),
                 const SizedBox(height: 20),
               ],
-<<<<<<< HEAD
               SectionHeading(
                 title: strings.activitySection,
                 icon: Icons.checklist_rounded,
-=======
-              Text(
-                strings.activitySection,
-                style: Theme.of(context).textTheme.titleMedium,
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
               ),
               const SizedBox(height: 8),
               if (_activities.isEmpty) Text(strings.activityCount(0)),
               for (final (index, activity) in _activities.indexed)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-<<<<<<< HEAD
                   leading: IconBadge(
                     icon: activity.duration == null
-=======
-                  leading: Icon(
-                    activity.duration == null
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
                         ? Icons.timelapse_outlined
                         : Icons.timer_outlined,
                   ),
@@ -322,7 +265,6 @@ class _BlockEditorState extends State<_BlockEditor> {
 }
 
 class _ActivityEditor extends StatefulWidget {
-<<<<<<< HEAD
   const _ActivityEditor({
     this.activity,
     required this.quick,
@@ -331,11 +273,6 @@ class _ActivityEditor extends StatefulWidget {
   final PlannedActivity? activity;
   final bool quick;
   final ActivityNotificationPort? notifications;
-=======
-  const _ActivityEditor({this.activity, required this.quick});
-  final PlannedActivity? activity;
-  final bool quick;
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
 
   @override
   State<_ActivityEditor> createState() => _ActivityEditorState();
@@ -351,7 +288,6 @@ class _ActivityEditorState extends State<_ActivityEditor> {
       widget.activity != null && widget.activity!.duration == null;
   late bool _automatic =
       widget.quick || widget.activity?.startMode == StartMode.automatic;
-<<<<<<< HEAD
   late bool _notifyAtEnd = widget.activity?.notifyAtEnd ?? false;
   bool _notificationDenied = false;
 
@@ -361,8 +297,6 @@ class _ActivityEditorState extends State<_ActivityEditor> {
     final allowed = await widget.notifications!.requestPermission();
     if (mounted) setState(() => _notificationDenied = !allowed);
   }
-=======
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
 
   @override
   void dispose() {
@@ -380,10 +314,7 @@ class _ActivityEditorState extends State<_ActivityEditor> {
         name: _name.text.trim(),
         duration: _open ? null : _duration(_minutes),
         startMode: _automatic ? StartMode.automatic : StartMode.manual,
-<<<<<<< HEAD
         notifyAtEnd: _notifyAtEnd,
-=======
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
       ),
     );
   }
@@ -391,7 +322,6 @@ class _ActivityEditorState extends State<_ActivityEditor> {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-<<<<<<< HEAD
     final alertSupported =
         !kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.android ||
@@ -400,11 +330,6 @@ class _ActivityEditorState extends State<_ActivityEditor> {
       title: SectionHeading(
         icon: widget.quick ? Icons.timer_outlined : Icons.checklist_rounded,
         title: widget.quick
-=======
-    return AlertDialog(
-      title: Text(
-        widget.quick
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
             ? strings.timerSetup
             : widget.activity == null
             ? strings.addActivity
@@ -441,7 +366,6 @@ class _ActivityEditorState extends State<_ActivityEditor> {
               if (!_open) ...[
                 const SizedBox(height: 14),
                 _minutesInput(context, _minutes, strings.minutes),
-<<<<<<< HEAD
                 if (alertSupported) ...[
                   const SizedBox(height: 14),
                   SurfaceCard(
@@ -457,8 +381,6 @@ class _ActivityEditorState extends State<_ActivityEditor> {
                     ),
                   ),
                 ],
-=======
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
               ],
               if (!widget.quick) ...[
                 const SizedBox(height: 12),

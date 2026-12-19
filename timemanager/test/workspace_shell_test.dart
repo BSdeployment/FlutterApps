@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,11 +8,6 @@ import 'package:time_manager/main.dart';
 import 'package:time_manager/ui/workspace_shell.dart';
 import 'package:time_manager/workspace/local_store.dart';
 import 'package:time_manager/workspace/workspace.dart';
-=======
-import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:time_manager/main.dart';
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
 
 void main() {
   Future<void> tap(WidgetTester tester, String text) async {
@@ -30,7 +24,6 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
   }
 
-<<<<<<< HEAD
   testWidgets(
     'settings opens localized About and launches the project externally',
     (tester) async {
@@ -164,8 +157,6 @@ void main() {
     expect(queue.hitTestable(), findsOneWidget);
   });
 
-=======
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
   Future<void> addTimedActivity(
     WidgetTester tester,
     String name,
@@ -188,7 +179,6 @@ void main() {
   }
 
   testWidgets(
-<<<<<<< HEAD
     'a countdown exposes only a checkbox for the system notification',
     (tester) async {
       viewport(tester, const Size(390, 840));
@@ -274,8 +264,6 @@ void main() {
   );
 
   testWidgets(
-=======
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
     'desktop plans a block and resolves expiration through the execution screen',
     (tester) async {
       viewport(tester, const Size(1400, 960));
@@ -355,13 +343,10 @@ void main() {
       );
       expect(Directionality.of(text), TextDirection.rtl);
       expect(Theme.of(text).brightness, Brightness.dark);
-<<<<<<< HEAD
       expect(
         tester.widget<Title>(find.byType(Title).first).title,
         'Time Manager',
       );
-=======
->>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
       expect(tester.takeException(), isNull);
     },
   );
