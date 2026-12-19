@@ -8,11 +8,17 @@ import '../execution/execution_engine.dart';
 import '../l10n/app_localizations.dart';
 import '../workspace/local_store.dart';
 import '../workspace/workspace.dart';
+<<<<<<< HEAD
 import 'about_page.dart';
 import 'design.dart';
 import 'editors.dart';
 import 'execution_page.dart';
 import 'workspace_theme.dart';
+=======
+import 'design.dart';
+import 'editors.dart';
+import 'execution_page.dart';
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
 
 String destinationLabel(
   AppLocalizations strings,
@@ -25,13 +31,18 @@ String destinationLabel(
 };
 
 const _destinationIcons = [
+<<<<<<< HEAD
   Icons.home_outlined,
+=======
+  Icons.space_dashboard_outlined,
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
   Icons.timer_outlined,
   Icons.history_rounded,
   Icons.tune_rounded,
 ];
 
 class WorkspaceShell extends StatefulWidget {
+<<<<<<< HEAD
   const WorkspaceShell({
     super.key,
     required this.workspace,
@@ -39,16 +50,25 @@ class WorkspaceShell extends StatefulWidget {
   });
   final Workspace workspace;
   final int notificationOpenCount;
+=======
+  const WorkspaceShell({super.key, required this.workspace});
+  final Workspace workspace;
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
 
   @override
   State<WorkspaceShell> createState() => _WorkspaceShellState();
 }
 
 class _WorkspaceShellState extends State<WorkspaceShell> {
+<<<<<<< HEAD
   late WorkspaceDestination _destination = widget.notificationOpenCount == 0
       ? widget.workspace.snapshot.preferences.openTo
       : WorkspaceDestination.execution;
   final _activityQueueKey = GlobalKey();
+=======
+  late WorkspaceDestination _destination =
+      widget.workspace.snapshot.preferences.openTo;
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
   late final Timer _ticker;
   late final AppLifecycleListener _lifecycle;
   bool _focus = false;
@@ -57,13 +77,20 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
   @override
   void initState() {
     super.initState();
+<<<<<<< HEAD
     if (widget.notificationOpenCount > 0) _revealActivityQueue();
+=======
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
     _ticker = Timer.periodic(
       const Duration(milliseconds: 300),
       (_) => _pulse(),
     );
     _lifecycle = AppLifecycleListener(
+<<<<<<< HEAD
       onResume: _resume,
+=======
+      onResume: _pulse,
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
       onExitRequested: () async {
         await widget.workspace.settled;
         return AppExitResponse.exit;
@@ -72,6 +99,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
   }
 
   @override
+<<<<<<< HEAD
   void didUpdateWidget(WorkspaceShell oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.notificationOpenCount != oldWidget.notificationOpenCount) {
@@ -91,6 +119,8 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
   }
 
   @override
+=======
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
   void dispose() {
     _lifecycle.dispose();
     _ticker.cancel();
@@ -110,11 +140,14 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
     }
   }
 
+<<<<<<< HEAD
   Future<void> _resume() async {
     await _pulse();
     if (mounted) await widget.workspace.refreshNotifications();
   }
 
+=======
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
   void _go(WorkspaceDestination destination) {
     setState(() {
       _destination = destination;
@@ -134,6 +167,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
           appBar: desktop || focus
               ? null
               : AppBar(
+<<<<<<< HEAD
                   flexibleSpace: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: WorkspaceStyle.header(context.colors),
@@ -141,6 +175,10 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                   ),
                   leading: Icon(
                     _destinationIcons[_destination.index],
+=======
+                  leading: Icon(
+                    Icons.timelapse_rounded,
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
                     color: context.colors.primary,
                   ),
                   title: Text(destinationLabel(strings, _destination)),
@@ -148,11 +186,14 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
           bottomNavigationBar: desktop || focus
               ? null
               : NavigationBar(
+<<<<<<< HEAD
                   labelBehavior:
                       viewport.maxWidth < 360 ||
                           MediaQuery.textScalerOf(context).scale(14) > 19
                       ? NavigationDestinationLabelBehavior.onlyShowSelected
                       : NavigationDestinationLabelBehavior.alwaysShow,
+=======
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
                   selectedIndex: _destination.index,
                   onDestinationSelected: (index) =>
                       _go(WorkspaceDestination.values[index]),
@@ -164,6 +205,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                       ),
                   ],
                 ),
+<<<<<<< HEAD
           body: WorkspaceBackdrop(
             child: SafeArea(
               child: Row(
@@ -220,15 +262,63 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                                   width: double.infinity,
                                   child: _body(),
                                 ),
+=======
+          body: SafeArea(
+            child: Row(
+              children: [
+                if (desktop && !focus) _sidebar(),
+                Expanded(
+                  child: Column(
+                    children: [
+                      if (workspace.failed)
+                        MaterialBanner(
+                          content: Text(strings.storageIssue),
+                          actions: [
+                            TextButton(
+                              onPressed: () async {
+                                try {
+                                  await workspace.load();
+                                } catch (_) {
+                                  if (!context.mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(strings.storageIssue),
+                                    ),
+                                  );
+                                }
+                              },
+                              child: Text(strings.tryAgain),
+                            ),
+                          ],
+                        ),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          key: ValueKey(_destination),
+                          padding: EdgeInsets.all(desktop ? 30 : 16),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 1160),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: _body(),
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
                               ),
                             ),
                           ),
                         ),
+<<<<<<< HEAD
                       ],
                     ),
                   ),
                 ],
               ),
+=======
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
             ),
           ),
         );
@@ -244,6 +334,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
       width: 220,
       child: DecoratedBox(
         decoration: BoxDecoration(
+<<<<<<< HEAD
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -252,6 +343,9 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
               colors.surfaceContainerHigh,
             ],
           ),
+=======
+          color: colors.surfaceContainerLow,
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
           border: BorderDirectional(
             end: BorderSide(color: colors.outlineVariant),
           ),
@@ -296,8 +390,13 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                     type: MaterialType.transparency,
                     child: ListTile(
                       selected: _destination == destination,
+<<<<<<< HEAD
                       selectedTileColor: colors.primaryContainer,
                       selectedColor: colors.onPrimaryContainer,
+=======
+                      selectedTileColor: colors.secondaryContainer,
+                      selectedColor: colors.onSecondaryContainer,
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -318,7 +417,10 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
     WorkspaceDestination.home => _home(),
     WorkspaceDestination.execution => ExecutionPage(
       workspace: widget.workspace,
+<<<<<<< HEAD
       activityQueueKey: _activityQueueKey,
+=======
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
       focus: _focus,
       onFocus: (focus) => setState(() => _focus = focus),
       onHome: () => _go(WorkspaceDestination.home),
@@ -328,20 +430,28 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
   };
 
   Future<void> _saveBlock([BlockPlan? plan]) async {
+<<<<<<< HEAD
     final draft = await editBlock(
       context,
       plan: plan,
       notifications: widget.workspace.notifications,
     );
+=======
+    final draft = await editBlock(context, plan: plan);
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
     if (draft != null && mounted) await widget.workspace.savePlan(draft);
   }
 
   Future<void> _quickStart() async {
+<<<<<<< HEAD
     final activity = await editActivity(
       context,
       quick: true,
       notifications: widget.workspace.notifications,
     );
+=======
+    final activity = await editActivity(context, quick: true);
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
     if (activity != null && mounted) {
       await _start(
         BlockPlan(
@@ -399,6 +509,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+<<<<<<< HEAD
         SurfaceCard(
           gradient: WorkspaceStyle.header(colors),
           child: Column(
@@ -488,11 +599,66 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                 ],
               ),
             ],
+=======
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.primaryContainer,
+            borderRadius: BorderRadius.circular(26),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  date,
+                  style: type.labelLarge?.copyWith(
+                    color: colors.onPrimaryContainer,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  strings.homeTitle,
+                  style: type.headlineMedium?.copyWith(
+                    color: colors.onPrimaryContainer,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  strings.homeSubtitle,
+                  style: type.bodyMedium?.copyWith(
+                    color: colors.onPrimaryContainer,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: _saveBlock,
+                      icon: const Icon(Icons.add_rounded),
+                      label: Text(strings.newBlock),
+                    ),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: colors.onPrimaryContainer,
+                      ),
+                      onPressed: _quickStart,
+                      icon: const Icon(Icons.timer_outlined),
+                      label: Text(strings.quickTimer),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
           ),
         ),
         if (active != null) ...[
           const SizedBox(height: 18),
           SurfaceCard(
+<<<<<<< HEAD
             gradient: WorkspaceStyle.header(colors),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -530,6 +696,21 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                 FilledButton.tonalIcon(
                   onPressed: () => _go(WorkspaceDestination.execution),
                   icon: const Icon(Icons.play_arrow_rounded),
+=======
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SectionHeading(
+                  title: active.livePlan.name,
+                  subtitle: active.hasPendingDecision
+                      ? strings.waitingStatus
+                      : strings.runNav,
+                ),
+                const SizedBox(height: 12),
+                FilledButton.tonalIcon(
+                  onPressed: () => _go(WorkspaceDestination.execution),
+                  icon: const Icon(Icons.arrow_forward_rounded),
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
                   label: Text(strings.viewExecution),
                 ),
               ],
@@ -537,16 +718,21 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
           ),
         ],
         const SizedBox(height: 26),
+<<<<<<< HEAD
         SectionHeading(
           title: strings.savedBlocks,
           icon: Icons.calendar_month_outlined,
         ),
+=======
+        SectionHeading(title: strings.savedBlocks),
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
         const SizedBox(height: 12),
         if (plans.isEmpty)
           EmptyWorkspace(
             icon: Icons.view_agenda_outlined,
             title: strings.noSavedBlocks,
             description: strings.noBlocks,
+<<<<<<< HEAD
             artwork: WorkspaceArtwork.planner,
           ),
         if (plans.isNotEmpty)
@@ -568,6 +754,13 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                 ],
               );
             },
+=======
+          ),
+        for (final plan in plans)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _planRow(plan),
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
           ),
       ],
     );
@@ -575,11 +768,15 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
 
   Widget _planRow(BlockPlan plan) {
     final strings = context.strings;
+<<<<<<< HEAD
     final workspace = widget.workspace;
+=======
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
     return SurfaceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+<<<<<<< HEAD
           Row(
             children: [
               Expanded(
@@ -597,6 +794,11 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                 onConfirmed: () => workspace.deleteFromPlan(plan.id),
               ),
             ],
+=======
+          SectionHeading(
+            title: plan.name,
+            subtitle: strings.activityCount(plan.activities.length),
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
           ),
           const SizedBox(height: 10),
           Wrap(
@@ -615,6 +817,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
               ),
             ],
           ),
+<<<<<<< HEAD
           if (plan.activities.isNotEmpty)
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
@@ -635,6 +838,8 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                   ),
               ],
             ),
+=======
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
         ],
       ),
     );
@@ -642,32 +847,47 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
 
   Widget _history() {
     final strings = context.strings;
+<<<<<<< HEAD
     final workspace = widget.workspace;
     final history = workspace.snapshot.history.reversed;
+=======
+    final history = widget.workspace.snapshot.history.reversed;
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
     final dateFormat = DateFormat.yMMMd(
       Localizations.localeOf(context).toLanguageTag(),
     ).add_jm();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+<<<<<<< HEAD
         SectionHeading(
           title: strings.historyTitle,
           icon: Icons.history_rounded,
         ),
+=======
+        SectionHeading(title: strings.historyTitle),
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
         const SizedBox(height: 16),
         if (history.isEmpty)
           EmptyWorkspace(
             icon: Icons.history_rounded,
             title: strings.historyEmpty,
+<<<<<<< HEAD
             artwork: WorkspaceArtwork.decision,
           ),
         for (final session in history)
           Padding(
             key: ValueKey(session.id),
+=======
+          ),
+        for (final session in history)
+          Padding(
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
             padding: const EdgeInsets.only(bottom: 12),
             child: SurfaceCard(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
               child: ExpansionTile(
+<<<<<<< HEAD
                 leading: const IconBadge(icon: Icons.history_rounded),
                 title: Row(
                   children: [
@@ -681,6 +901,9 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                     ),
                   ],
                 ),
+=======
+                title: Text(session.originalPlan.name),
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
                 subtitle: Text(
                   strings.historyTime(
                     dateFormat.format(session.startedAt.toLocal()),
@@ -699,6 +922,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                               ? resultLabel(strings, result)
                               : '${resultLabel(strings, result)}\n$note',
                         ),
+<<<<<<< HEAD
                         trailing: DeleteItemButton(
                           name: activity.name,
                           warning: strings.deleteActivityWarning,
@@ -707,6 +931,8 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                                 engine.deleteActivity(session.id, activity.id),
                           ),
                         ),
+=======
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
                       ),
                   Align(
                     alignment: AlignmentDirectional.centerStart,
@@ -738,7 +964,11 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+<<<<<<< HEAD
         SectionHeading(title: strings.settingsNav, icon: Icons.tune_rounded),
+=======
+        SectionHeading(title: strings.settingsNav),
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
         const SizedBox(height: 16),
         SurfaceCard(
           child: Column(
@@ -747,7 +977,10 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
               SectionHeading(
                 title: strings.theme,
                 subtitle: strings.appearanceHint,
+<<<<<<< HEAD
                 icon: Icons.palette_outlined,
+=======
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<Appearance>(
@@ -778,7 +1011,10 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
               SectionHeading(
                 title: strings.language,
                 subtitle: strings.languageHint,
+<<<<<<< HEAD
                 icon: Icons.language_rounded,
+=======
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
@@ -806,7 +1042,10 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
               SectionHeading(
                 title: strings.startupView,
                 subtitle: strings.startupHint,
+<<<<<<< HEAD
                 icon: Icons.open_in_new_rounded,
+=======
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<WorkspaceDestination>(
@@ -835,6 +1074,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
             ],
           ),
         ),
+<<<<<<< HEAD
         const SizedBox(height: WorkspaceStyle.gap),
         SurfaceCard(
           child: Column(
@@ -853,6 +1093,8 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
             ],
           ),
         ),
+=======
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
       ],
     );
   }

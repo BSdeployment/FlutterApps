@@ -35,6 +35,14 @@ final class Workspace extends ChangeNotifier {
     }
   }
 
+  Future<void> get settled => _tail;
+
+  Future<void> reconcile() async {
+    if (_snapshot.active?.hasDeadlineAt(clock()) ?? false) {
+      await execute((_) => true);
+    }
+  }
+
   Future<void> load() async {
     await _tail;
     final store = _store;

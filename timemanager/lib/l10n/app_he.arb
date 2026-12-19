@@ -49,6 +49,7 @@
   "runNav": "ביצוע",
   "historyNav": "היסטוריה",
   "settingsNav": "הגדרות",
+<<<<<<< HEAD
   "aboutSection": "מידע על האפליקציה",
   "aboutTitle": "אודות האפליקציה",
   "aboutAppName": "Time Manager",
@@ -61,46 +62,80 @@
   "aboutProjectUnavailable": "לא ניתן לפתוח את GitHub בדפדפן.",
   "homeTitle": "תכנון הזמן",
   "homeSubtitle": "ארגנו משימות במסגרות זמן והתקדמו בקצב שלכם.",
+=======
+  "homeTitle": "תכנון הזמן",
+  "homeSubtitle": "ארגנו פעילויות במסגרות זמן והתקדמו בקצב שלכם.",
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
   "newBlock": "מסגרת זמן חדשה",
   "quickTimer": "טיימר מהיר",
   "editBlock": "עריכת מסגרת זמן",
   "savedBlocks": "מסגרות זמן",
   "noSavedBlocks": "עדיין אין מסגרות זמן",
+<<<<<<< HEAD
   "noBlocks": "צרו מסגרת כדי לקבץ משימות, או הפעילו טיימר מהיר.",
   "activityCount": "{count, plural, =0{אין משימות} =1{פעילות אחת} other{{count} משימות}}",
   "@activityCount": {"placeholders":{"count":{"type":"int"}}},
   "activitySection": "משימות",
   "budgetMinutes": "תקציב המסגרת בדקות (אופציונלי)",
   "editActivity": "עריכת משימה",
+=======
+  "noBlocks": "צרו מסגרת כדי לקבץ פעילויות, או הפעילו טיימר מהיר.",
+  "activityCount": "{count, plural, =0{אין פעילויות} =1{פעילות אחת} other{{count} פעילויות}}",
+  "@activityCount": {"placeholders":{"count":{"type":"int"}}},
+  "activitySection": "פעילויות",
+  "budgetMinutes": "תקציב המסגרת בדקות (אופציונלי)",
+  "editActivity": "עריכת פעילות",
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
   "save": "שמירה",
   "cancel": "ביטול",
   "edit": "עריכה",
   "remove": "הסרה",
   "moveUp": "הזזה למעלה",
   "moveDown": "הזזה למטה",
+<<<<<<< HEAD
   "activityOptions": "אפשרויות משימה",
+=======
+  "activityOptions": "אפשרויות פעילות",
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
   "fixedTimer": "ספירה לאחור",
   "openTimer": "שעון עצר",
   "manualStart": "התחלה ידנית",
   "autoStart": "התחלה אוטומטית",
+<<<<<<< HEAD
   "futureHelp": "משימה אוטומטית מתחילה כשהיא הבאה בתור והמסגרת פנויה להתחלה.",
+=======
+  "futureHelp": "פעילות אוטומטית מתחילה כשהיא הבאה בתור והמסגרת פנויה להתחלה.",
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
   "noExecution": "אין מסגרת פעילה",
   "noExecutionHint": "התחילו מסגרת או טיימר מהיר ממסך היום שלי.",
   "viewExecution": "פתיחת מסך ביצוע",
   "viewHome": "מעבר להיום שלי",
   "focus": "מיקוד",
   "exitFocus": "יציאה ממיקוד",
+<<<<<<< HEAD
   "focusActivity": "מיקוד במשימה הזו",
   "activityQueue": "תור המשימות",
   "editQueue": "עריכת המשימות הבאות",
   "noRunning": "התחילו משימה מהתור.",
   "noRunningDone": "כל תוצאות המשימות נרשמו.",
   "blockProgress": "הוכרעו {done} מתוך {total}",
+=======
+  "focusActivity": "מיקוד בפעילות הזו",
+  "activityQueue": "תור הפעילויות",
+  "editQueue": "עריכת הפעילויות הבאות",
+  "noRunning": "התחילו פעילות מהתור.",
+  "noRunningDone": "כל תוצאות הפעילויות נרשמו.",
+  "blockProgress": "הושלמו {done} מתוך {total}",
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
   "@blockProgress": {"placeholders":{"done":{"type":"int"},"total":{"type":"int"}}},
   "blockElapsed": "זמן מסגרת שחלף",
   "blockRemaining": "זמן שנותר במסגרת",
   "blockExpired": "תקציב הזמן של המסגרת הסתיים",
+<<<<<<< HEAD
   "blockExpiredHint": "אפשר להאריך את המסגרת, או להכריע לגבי המשימות שנותרו ולסגור אותה.",
+=======
+  "blockExpiredHint": "אפשר להאריך את המסגרת, או להכריע לגבי הפעילויות שנותרו ולסגור אותה.",
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
   "pause": "השהיה",
   "resume": "חידוש",
   "paused": "מושהה",
@@ -108,7 +143,11 @@
   "resumeBlock": "חידוש מסגרת",
   "freezeClock": "עצירת השעון",
   "continueClock": "השעון ממשיך",
+<<<<<<< HEAD
   "pauseBlockHint": "שעוני המשימות נעצרים בזמן השהיית המסגרת.",
+=======
+  "pauseBlockHint": "שעוני הפעילויות נעצרים בזמן השהיית המסגרת.",
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
   "runningStatus": "בביצוע",
   "plannedStatus": "בתוכנית",
   "waitingStatus": "נדרשת החלטה",
@@ -120,6 +159,7 @@
   "stop": "עצירה",
   "outcome": "תוצאה",
   "notes": "הערה (אופציונלית)",
+<<<<<<< HEAD
   "advance": "לאפשר למשימה האוטומטית הבאה להתחיל",
   "finishTitle": "רישום תוצאת משימה",
   "extend": "הארכה",
@@ -132,6 +172,20 @@
   "deferRemaining": "דחייה",
   "deferHint": "משימות שנדחו נרשמות בהיסטוריה. שיבוץ עתידי נעשה בתכנון.",
   "resolveBeforeClose": "יש לעצור את הטיימרים ולהכריע בהחלטות המשימות לפני סגירת המסגרת.",
+=======
+  "advance": "לאפשר לפעילות האוטומטית הבאה להתחיל",
+  "finishTitle": "רישום תוצאת פעילות",
+  "extend": "הארכה",
+  "extendBlock": "הארכת מסגרת",
+  "extraMinutes": "דקות להוספה",
+  "extendHint": "הפעילות האוטומטית הבאה תמתין. פעילויות שכבר רצות ימשיכו לפי השעון שלהן.",
+  "deferred": "נדחה",
+  "remainTitle": "מה לעשות עם הפעילויות שנותרו?",
+  "markRemaining": "סימון כלא בוצעו",
+  "deferRemaining": "דחייה",
+  "deferHint": "פעילויות שנדחו נרשמות בהיסטוריה. שיבוץ עתידי נעשה בתכנון.",
+  "resolveBeforeClose": "יש לעצור את הטיימרים ולהכריע בהחלטות הפעילויות לפני סגירת המסגרת.",
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
   "activeConflict": "כבר יש מסגרת פתוחה",
   "activeConflictHint": "סגרו את המסגרת הפעילה לפני התחלה של מסגרת אחרת.",
   "tryAgain": "ניסיון חוזר",

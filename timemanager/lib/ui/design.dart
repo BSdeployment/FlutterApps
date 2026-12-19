@@ -3,7 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../execution/execution_engine.dart';
 import '../l10n/app_localizations.dart';
+<<<<<<< HEAD
 import 'workspace_theme.dart';
+=======
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
 
 extension WorkspaceContext on BuildContext {
   AppLocalizations get strings => AppLocalizations.of(this);
@@ -40,12 +43,17 @@ class SurfaceCard extends StatelessWidget {
   const SurfaceCard({
     super.key,
     required this.child,
+<<<<<<< HEAD
     this.padding = const EdgeInsets.all(WorkspaceStyle.padding),
     this.gradient,
+=======
+    this.padding = const EdgeInsets.all(20),
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
+<<<<<<< HEAD
   final Gradient? gradient;
 
   @override
@@ -56,10 +64,18 @@ class SurfaceCard extends StatelessWidget {
       decoration: BoxDecoration(gradient: gradient),
       child: Padding(padding: padding, child: child),
     ),
+=======
+
+  @override
+  Widget build(BuildContext context) => Card.outlined(
+    margin: EdgeInsets.zero,
+    child: Padding(padding: padding, child: child),
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
   );
 }
 
 class SectionHeading extends StatelessWidget {
+<<<<<<< HEAD
   const SectionHeading({
     super.key,
     required this.title,
@@ -69,6 +85,11 @@ class SectionHeading extends StatelessWidget {
   final String title;
   final String? subtitle;
   final IconData? icon;
+=======
+  const SectionHeading({super.key, required this.title, this.subtitle});
+  final String title;
+  final String? subtitle;
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +97,7 @@ class SectionHeading extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+<<<<<<< HEAD
         Semantics(
           header: true,
           child: Row(
@@ -89,6 +111,9 @@ class SectionHeading extends StatelessWidget {
             ],
           ),
         ),
+=======
+        Semantics(header: true, child: Text(title, style: text.headlineSmall)),
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
         if (subtitle case final description?) ...[
           const SizedBox(height: 5),
           Text(
@@ -103,6 +128,7 @@ class SectionHeading extends StatelessWidget {
   }
 }
 
+<<<<<<< HEAD
 class IconBadge extends StatelessWidget {
   const IconBadge({super.key, required this.icon});
   final IconData icon;
@@ -334,6 +360,8 @@ class DeleteItemButton extends StatelessWidget {
   }
 }
 
+=======
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
 class EmptyWorkspace extends StatelessWidget {
   const EmptyWorkspace({
     super.key,
@@ -341,13 +369,17 @@ class EmptyWorkspace extends StatelessWidget {
     required this.title,
     this.description,
     this.action,
+<<<<<<< HEAD
     this.artwork,
+=======
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
   });
 
   final IconData icon;
   final String title;
   final String? description;
   final Widget? action;
+<<<<<<< HEAD
   final WorkspaceArtwork? artwork;
 
   @override
@@ -364,6 +396,18 @@ class EmptyWorkspace extends StatelessWidget {
             if (artwork case final asset?) asset.image(56),
           ],
         ),
+=======
+
+  @override
+  Widget build(BuildContext context) => SurfaceCard(
+    padding: const EdgeInsets.all(28),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 28, color: context.colors.primary),
+        const SizedBox(height: 14),
+        Text(title, style: Theme.of(context).textTheme.titleLarge),
+>>>>>>> 1eb42be83c19a605dd8330e9031a920a73739e1e
         if (description case final value?) ...[
           const SizedBox(height: 6),
           Text(value),
